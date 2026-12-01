@@ -177,6 +177,14 @@ final class MacApp: AbstractApp {
             try disableAnimations(app: axApp.threadGuarded, job) {
                 try setFrame(window, topLeft, size, job)
             }
+            // Detect apps that enforce a minimum window size. See minWindowSize.swift
+            if let size, let applied = window.getIndividual(Ax.sizeAttr) {
+                Task.startUnstructured { @MainActor in
+                    if MacWindow.allWindowsMap[windowId]?.recordAppliedAxSize(requested: size, applied: applied) == true {
+                        scheduleCancellableCompleteRefreshSession(.ax("windowMinSizeLearned"))
+                    }
+                }
+            }
         }
     }
 

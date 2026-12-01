@@ -115,38 +115,50 @@ extension Window {
 extension TilingContainer {
     @MainActor
     fileprivate func layoutTiles(_ point: Point, width: CGFloat, height: CGFloat, virtual: Rect, _ context: LayoutContext) async throws {
-        var point = point
-        var virtualPoint = virtual.topLeftCorner
+        let virtualPoint = virtual.topLeftCorner
 
         let inhabitedChildren = inhabitedChildren
 
         guard let delta = ((orientation == .h ? width : height) - CGFloat(inhabitedChildren.sumOfDouble { $0.getWeight(orientation) }))
             .div(inhabitedChildren.count) else { return }
 
+        let total = orientation == .h ? width : height
+        let rawGap = context.resolvedGaps.inner.get(orientation).toDouble()
+        for child in inhabitedChildren {
+            child.setWeight(orientation, child.getWeight(orientation) + delta)
+        }
+        // Weights are what the user asked for. Sizes additionally respect minimum window sizes enforced by apps
+        let sizes = allocateTileSizes(
+            weights: inhabitedChildren.map { $0.getWeight(orientation) },
+            mins: inhabitedChildren.count > 1
+                ? inhabitedChildren.map { $0.minLayoutSize(orientation, context.resolvedGaps) }.map { $0 > 0 ? $0 + rawGap : 0 }
+                : [0],
+            total: total,
+        )
+        let offsets = tileOffsets(sizes: sizes, total: total)
+
         let lastIndex = inhabitedChildren.indices.last
         for (i, child) in inhabitedChildren.enumerated() {
-            child.setWeight(orientation, child.getWeight(orientation) + delta)
-            let rawGap = context.resolvedGaps.inner.get(orientation).toDouble()
             // Gaps. Consider 4 cases:
             // 1. Multiple children. Layout first child
             // 2. Multiple children. Layout last child
             // 3. Multiple children. Layout child in the middle
-            // 4. Single child   let rawGap = gaps.inner.get(orientation).toDouble()
+            // 4. Single child
             let gap = rawGap - (i == 0 ? rawGap / 2 : 0) - (i == lastIndex ? rawGap / 2 : 0)
+            let size = sizes[i]
+            let childVirtualPoint = virtualPoint.addingOffset(orientation, offsets[i])
             try await child.layoutRecursive(
-                i == 0 ? point : point.addingOffset(orientation, rawGap / 2),
-                width: orientation == .h ? child.hWeight - gap : width,
-                height: orientation == .v ? child.vWeight - gap : height,
+                point.addingOffset(orientation, offsets[i] + (i == 0 ? 0 : rawGap / 2)),
+                width: orientation == .h ? size - gap : width,
+                height: orientation == .v ? size - gap : height,
                 virtual: Rect(
-                    topLeftX: virtualPoint.x,
-                    topLeftY: virtualPoint.y,
-                    width: orientation == .h ? child.hWeight : width,
-                    height: orientation == .v ? child.vWeight : height,
+                    topLeftX: childVirtualPoint.x,
+                    topLeftY: childVirtualPoint.y,
+                    width: orientation == .h ? size : width,
+                    height: orientation == .v ? size : height,
                 ),
                 context,
             )
-            virtualPoint = orientation == .h ? virtualPoint.addingXOffset(child.hWeight) : virtualPoint.addingYOffset(child.vWeight)
-            point = orientation == .h ? point.addingXOffset(child.hWeight) : point.addingYOffset(child.vWeight)
         }
     }
 
