@@ -1,5 +1,8 @@
 extension Workspace {
     @MainActor func normalizeContainers() {
+        if let preset = workspaceLayoutNormalizations[name] {
+            applyLayoutNormalization(preset)
+        }
         let root = rootTilingContainer
         root.unbindEmptyAndFlattenContainersRecursive()
         // rootTilingContainer.deriveAxLifeStatusRecursive()

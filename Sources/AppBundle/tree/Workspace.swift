@@ -6,6 +6,8 @@ import Common
 final class Workspace: TreeNode, NonLeafTreeNodeObject, Hashable, Comparable {
     let name: String
     nonisolated private let nameLogicalSegments: StringLogicalSegments
+    /// Window order of the last applied layout normalization. See layoutNormalization.swift
+    var layoutNormalizationOrder: [Window] = []
 
     @MainActor private init(_ name: String) {
         self.name = name

@@ -1,0 +1,68 @@
+= aerospace-layout-normalization(1)
+include::util/man-attributes.adoc[]
+:manname: aerospace-layout-normalization
+// tag::purpose[]
+:manpurpose: Keep the windows of a workspace arranged in a predefined layout
+// end::purpose[]
+
+// =========================================================== Synopsis
+== Synopsis
+[verse]
+// tag::synopsis[]
+aerospace layout-normalization [-h|--help] [--workspace <workspace>] [--once] (none|columns|rows|primary-others|others-primary|v-primary-others|v-others-primary|bsp)
+
+// end::synopsis[]
+
+// =========================================================== Description
+== Description
+
+// tag::body[]
+{manpurpose}.
+Layout normalizations make AeroSpace behave like a dynamic tiling window manager:
+the tiling tree of the workspace is rearranged into the requested layout every time windows appear, disappear, or move.
+
+The normalization is set per workspace and it's kept until it's changed or until AeroSpace is restarted.
+To make it persistent across restarts, put the command into `after-startup-command`.
+
+Windows keep their order. New windows are placed next to the window they were opened from.
+Use `swap` to reorder windows inside a normalized workspace.
+Sizes changed with `resize` are kept as long as the structure of the layout doesn't change.
+
+* `columns` - all windows side by side
+* `rows` - all windows on top of each other
+* `primary-others` - the first window on the left, the others stacked on the right ("tall" layout)
+* `others-primary` - the others stacked on the left, the first window on the right
+* `v-primary-others` - the first window on top, the others side by side below ("wide" layout)
+* `v-others-primary` - the others side by side on top, the first window below
+* `bsp` - binary space partitioning. Every window splits the space left by the previous window in half
+* `none` - turn the normalization off. The windows stay where they are
+
+// =========================================================== Options
+include::./util/conditional-options-header.adoc[]
+
+-h, --help:: Print help
+
+--workspace <workspace>::
+include::./util/workspace-flag-desc.adoc[]
+
+--once::
+Rearrange the windows once, without keeping the normalization.
+Incompatible with `none`
+
+// =========================================================== Examples
+include::util/conditional-examples-header.adoc[]
+
+[source,toml]
+----
+# Keep workspace 1 in the "tall" layout from startup
+after-startup-command = ['layout-normalization --workspace 1 primary-others']
+
+[mode.main.binding]
+alt-b = 'layout-normalization bsp'
+alt-n = 'layout-normalization none'
+----
+
+// end::body[]
+
+// =========================================================== Footer
+include::util/man-footer.adoc[]

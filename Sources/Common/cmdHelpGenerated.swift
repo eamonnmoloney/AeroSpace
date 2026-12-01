@@ -66,6 +66,9 @@ let fullscreen_help_generated = """
 let join_with_help_generated = """
     USAGE: join-with [-h|--help] [--window-id <window-id>] (left|down|up|right)
     """
+let layout_normalization_help_generated = """
+    USAGE: layout-normalization [-h|--help] [--workspace <workspace>] [--once] (none|columns|rows|primary-others|others-primary|v-primary-others|v-others-primary|bsp)
+    """
 let layout_help_generated = """
     USAGE: layout [-h|--help] [--window-id <window-id>|--workspace <workspace>]
                   [--root] [--fail-if-noop]

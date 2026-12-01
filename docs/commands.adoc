@@ -125,6 +125,13 @@ include::aerospace-layout.adoc[tags=synopsis]
 include::aerospace-layout.adoc[tags=purpose]
 include::aerospace-layout.adoc[tags=body]
 
+== layout-normalization
+----
+include::aerospace-layout-normalization.adoc[tags=synopsis]
+----
+include::aerospace-layout-normalization.adoc[tags=purpose]
+include::aerospace-layout-normalization.adoc[tags=body]
+
 == list-apps
 ----
 include::aerospace-list-apps.adoc[tags=synopsis]
